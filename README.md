@@ -1,4 +1,3 @@
-
 # CRC Histopathology Classification Using UniMed-CLIP
 
 ## 1. Project Overview
@@ -9,9 +8,9 @@ This project presents a deep learning-based approach for **Colorectal Cancer His
 
 The proposed approach combines visual representations extracted from histopathology images with text-based similarity features generated from predefined tissue descriptions. These complementary features are passed to a trainable neural network classifier to perform nine-class tissue classification and binary tumor classification.
 
-The project also evaluates a BioMedCLIP zero-shot classification model as a baseline for comparison and explores Grad-CAM to visualize image regions contributing to classification predictions.
+The project also evaluates a **BioMedCLIP zero-shot baseline** alongside **controlled UniMed-CLIP ablations** (zero-shot, text-similarity-only, and visual-only) on the identical held-out test split, and explores **Grad-CAM** to visualize image regions contributing to classification predictions.
 
-The current repository focuses on the research implementation, model training, evaluation, and explainability workflow.
+The current repository includes both the **modular Python implementation** and the **Google Colab research notebook**, covering feature extraction, model training, evaluation, and explainability.
 
 ---
 
@@ -25,7 +24,7 @@ The main objectives of this project are:
 - To calculate image-text similarity scores and combine them with visual features.
 - To develop a multimodal fusion classifier for nine-class classification.
 - To perform binary classification by identifying tumor tissue (TUM) against the remaining eight tissue categories.
-- To evaluate the proposed approach using standard classification metrics.
+- To evaluate the proposed approach using standard classification metrics and controlled ablation studies.
 - To compare the proposed model with a BioMedCLIP zero-shot baseline.
 - To explore Grad-CAM-based visual explainability.
 
@@ -69,7 +68,7 @@ The implementation uses `train_test_split` with a random state of 42.
 
 The split is performed at the image level. Patient-level separation is not established in the current implementation.
 
-The dataset is not included in this repository. Users must obtain the dataset through an authorized source and configure the dataset directory before running the notebook.
+The dataset is not included in this repository. Users must obtain the dataset through an authorized source and configure the dataset directory before running the code.
 
 ---
 
@@ -87,7 +86,7 @@ The complete workflow consists of the following stages:
 6. Combining visual and similarity features.
 7. Training the multimodal fusion classifier.
 8. Performing nine-class and binary classification.
-9. Evaluating the BioMedCLIP zero-shot baseline.
+9. Evaluating the BioMedCLIP zero-shot baseline and controlled UniMed-CLIP ablations.
 10. Generating performance metrics and explainability visualizations.
 
 ### 4.1 Image Preprocessing
@@ -128,19 +127,17 @@ The pretrained encoders are kept frozen during multimodal classifier training. T
 
 ### 4.3 Text Feature Generation
 
-Nine predefined text descriptions are created, corresponding to the nine histopathological tissue classes.
+Nine predefined text descriptions are created, corresponding to the nine histopathological tissue classes:
 
-Examples include:
-
-- ADI: Histopathology image of adipose tissue.
-- BACK: Histopathology image showing background tissue.
-- DEB: Histopathology image showing tissue debris.
-- LYM: Histopathology image showing lymphocyte-rich tissue.
-- MUC: Histopathology image showing mucus-producing tissue.
-- MUS: Histopathology image showing muscle tissue.
-- NORM: Histopathology image showing normal colonic mucosa.
-- STR: Histopathology image showing stromal tissue.
-- TUM: Histopathology image showing colorectal tumor tissue.
+- **ADI:** Histopathology image of adipose tissue.
+- **BACK:** Histopathology image showing background tissue.
+- **DEB:** Histopathology image showing tissue debris.
+- **LYM:** Histopathology image showing lymphocyte-rich tissue.
+- **MUC:** Histopathology image showing mucus-producing tissue.
+- **MUS:** Histopathology image showing muscle tissue.
+- **NORM:** Histopathology image showing normal colonic mucosa.
+- **STR:** Histopathology image showing stromal tissue.
+- **TUM:** Histopathology image showing colorectal tumor tissue.
 
 These descriptions are tokenized using the BiomedBERT tokenizer and passed through the UniMed-CLIP text encoder.
 
@@ -237,6 +234,7 @@ The pretrained UniMed-CLIP encoders remain frozen during this process.
 | Binary loss | Weighted Cross-Entropy Loss |
 | Activation | ReLU |
 | Dropout rates | 0.3 and 0.2 |
+| CPU training time (cached features) | 52.04 seconds |
 
 ### Loss Function
 
@@ -298,9 +296,9 @@ The baseline is evaluated on the test dataset for both nine-class and binary cla
 
 ## 9. Model Evaluation
 
-The proposed model and baseline are evaluated using the test dataset.
+The proposed model, ablation variants, and baseline are evaluated using the held-out test dataset (12,264 patches).
 
-The notebook calculates and analyzes the following metrics:
+The implementation calculates and analyzes the following metrics:
 
 - Accuracy
 - Precision
@@ -327,33 +325,43 @@ For the binary task, ROC-AUC is calculated using the predicted tumor probability
 
 ## 10. Experimental Results
 
-The following values are recorded in the current project experiments.
+The following values are recorded on the held-out test set of **12,264 histopathology patches**.
 
 ### 10.1 Nine-Class Classification
 
-| Metric | BioMedCLIP Zero-Shot | Proposed UniMed-CLIP |
+| Metric | BioMedCLIP Zero-Shot | Proposed UniMed-CLIP Fusion |
 |---|---:|---:|
-| Accuracy | 35.27% | 97.81% |
-| Macro Precision | 46.66% | 97.45% |
-| Macro Recall | 35.30% | 97.79% |
-| Macro-F1 | 35.29% | 97.61% |
-| Weighted-F1 | 37.09% | 97.82% |
+| Accuracy | 35.27% | 97.89% |
+| Macro Precision | 46.66% | 97.49% |
+| Macro Recall | 35.30% | 97.88% |
+| Macro-F1 | 35.29% | 97.68% |
+| Weighted-F1 | 37.09% | 97.89% |
 | ROC-AUC | Not reported | 99.94% |
 
 ### 10.2 Binary Classification
 
-| Metric | BioMedCLIP Zero-Shot | Proposed UniMed-CLIP |
+| Metric | BioMedCLIP Zero-Shot | Proposed UniMed-CLIP Fusion |
 |---|---:|---:|
-| Accuracy | 84.17% | 98.92% |
-| Macro Precision | 71.60% | 95.02% |
-| Macro Recall | 63.69% | 98.80% |
-| Macro-F1 | 66.05% | 98.11% |
-| Weighted-F1 | 82.42% | 98.92% |
+| Accuracy | 84.17% | 99.00% |
+| Macro Precision | 71.60% | 97.57% |
+| Macro Recall | 63.69% | 98.96% |
+| Positive-Class (TUM) Precision | -- | 95.37% |
+| Positive-Class (TUM) Recall | -- | 98.90% |
+| Macro-F1 | 66.05% | 98.25% |
+| Weighted-F1 | 82.42% | 99.00% |
 | ROC-AUC | Not reported | 99.90% |
 
-**Note:** The BioMedCLIP baseline comparison in the notebook is based on hard class predictions for the reported classification metrics. ROC-AUC is therefore not reported for that baseline in the current comparison.
+### 10.3 Controlled Ablation Study
 
-These are experimental results from the current implementation and should be reproduced and checked before final research publication. The comparison is not an independent clinical validation.
+| Model / Feature Variant | 9-Class Acc. | 9-Class Macro-F1 | 9-Class AUC | Binary Acc. | Binary Macro-F1 | TUM Recall | Train Time (CPU) |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| BioMedCLIP Zero-Shot | 35.27% | 35.29% | -- | 84.17% | 66.05% | -- | -- |
+| UniMed-CLIP Zero-Shot | 48.89% | 46.44% | 83.86% | 91.20% | 84.05% | 71.27% | -- |
+| UniMed-CLIP Text-Sim Only (9) + MLP | 81.86% | 78.39% | 97.85% | 93.14% | 88.97% | 93.00% | 38.48 s |
+| UniMed-CLIP Visual Only (512) + MLP | **97.92%** | 97.67% | **99.94%** | **99.05%** | **98.34%** | 98.56% | 50.67 s |
+| **UniMed-CLIP Fusion (521) + MLP (Proposed)** | 97.89% | **97.68%** | **99.94%** | 99.00% | 98.25% | **98.90%** | 52.04 s |
+
+**Note:** The BioMedCLIP zero-shot baseline comparison is based on hard class predictions; ROC-AUC is therefore not reported for that baseline. These are experimental results from the current implementation and are not an independent clinical validation.
 
 ---
 
@@ -405,46 +413,48 @@ Grad-CAM is used as an explainability technique and does not establish clinical 
 
 ## 13. Repository Structure
 
-The repository is intended to organize the implementation, research outputs, and supporting documentation.
+The repository organizes the modular Python implementation, research notebook, generated outputs, and supporting documentation.
 
 ```text
 CRC-Histopathology-Classification/
 │
-├── README.md
+├── main.py                              # CLI execution entry point
+├── config.py                            # Paths, prompts, and hyperparameters
+├── data_loader.py                       # Stratified 70/15/15 split and Dataset loader
+├── model.py                             # Official UniMed-CLIP loader and Fusion MLP
+├── engine.py                            # Feature extraction and training/validation loop
+├── evaluation.py                        # Metrics, confusion matrices, and ROC curves
+├── explainability.py                    # ViT-B/16 Grad-CAM (14x14 patch reshape)
+├── utils.py                             # Seeding, feature I/O, and plotting helpers
+├── requirements.txt                     # Python dependencies
+├── .gitignore                           # Excludes datasets and large feature tensors
+├── README.md                            # Project documentation
+├── CRC_Histopathology_UniMedCLIP.ipynb  # Complete Google Colab research notebook
 │
-├── CRC_Histopathology_UniMedCLIP.ipynb
-│
-├── requirements.txt
-│
-├── results/
+├── research_output_images/
 │   ├── classwise_dataset_distribution.png
 │   ├── dataset_split.png
+│   ├── proposed_architecture.png
 │   ├── training_validation_loss_graph.png
+│   ├── nine_class_accuracy_graph.png
+│   ├── binary_accuracy_graph.png
 │   ├── nine_class_confusion_matrix.png
 │   ├── binary_confusion_matrix.png
 │   ├── nine_class_roc_curve.png
 │   ├── binary_roc_curve.png
-│   └── model_performance_comparison.png
+│   ├── model_performance_comparison.png
+│   └── gradcam_sample.png
 │
-├── diagrams/
-│   ├── use_case_diagram.png
-│   ├── sequence_diagram.png
-│   └── activity_diagram.png
-│
-└── Research_Paper/
-    └── (To be added later)
-```
+└── diagrams/
+    ├── use_case_diagram.png
+    ├── sequence_diagram.png
+    └── activity_diagram.png
 
-The actual repository contents may be updated as the project progresses. Only generated files that are available should be added.
-
----
-
-
-## Results and Visualizations
+## 14. Results and Visualizations
 
 This section presents the dataset distribution, model architecture, training performance, classification results, model comparison, and Grad-CAM visualizations generated during the experiments.
 
-### 1. Dataset Analysis
+### 14.1 Dataset Analysis
 
 **Class-wise Dataset Distribution**
 
@@ -454,11 +464,11 @@ This section presents the dataset distribution, model architecture, training per
 
 ![Dataset Split](research_output_images/dataset_split.png)
 
-### 2. Proposed Model Architecture
+### 14.2 Proposed Model Architecture
 
 ![Proposed Architecture](research_output_images/proposed_architecture.png)
 
-### 3. Training Performance
+### 14.3 Training Performance
 
 **Training and Validation Loss**
 
@@ -472,7 +482,7 @@ This section presents the dataset distribution, model architecture, training per
 
 ![Binary Accuracy](research_output_images/binary_accuracy_graph.png)
 
-### 4. Classification Results
+### 14.4 Classification Results
 
 **Nine-Class Confusion Matrix**
 
@@ -482,7 +492,7 @@ This section presents the dataset distribution, model architecture, training per
 
 ![Binary Confusion Matrix](research_output_images/binary_confusion_matrix.png)
 
-### 5. ROC Curve Analysis
+### 14.5 ROC Curve Analysis
 
 **Nine-Class ROC Curve**
 
@@ -492,112 +502,69 @@ This section presents the dataset distribution, model architecture, training per
 
 ![Binary ROC Curve](research_output_images/binary_roc_curve.png)
 
-### 6. Model Performance Comparison
+### 14.6 Model Performance Comparison
 
 ![Model Performance Comparison](research_output_images/model_performance_comparison.png)
 
-### 7. Explainability Using Grad-CAM
+### 14.7 Explainability Using Grad-CAM
 
 **Grad-CAM Sample Visualization**
 
 ![Grad-CAM Sample](research_output_images/gradcam_sample.png)
 
+---
 
-## 14. Installation and Execution
+## 15. Workflow and Execution
 
-### Requirements
+### 15.1 End-to-End Pipeline Workflow
 
-The project uses Python and the following major libraries:
-
-- PyTorch
-- Transformers
-- Timm
-- OpenCLIP
-- Hugging Face Hub
-- Scikit-learn
-- Pandas
-- NumPy
-- Matplotlib
-- Seaborn
-- Pillow
-- Grad-CAM
-
-### Execution Environment
-
-The current notebook was developed using Google Colab and Google Drive.
-
-To execute the implementation:
-
-1. Obtain the NCT-CRC-HE-100K dataset through an authorized source.
-2. Organize the dataset into the nine class directories.
-3. Configure the dataset and experiment directory paths in the notebook.
-4. Install the required Python dependencies.
-5. Load the official UniMed-CLIP implementation.
-6. Download the required pretrained checkpoint.
-7. Run the notebook cells in the correct order.
-8. Generate image and text features.
-9. Train the multimodal classifier.
-10. Evaluate the model and generate the result visualizations.
-
-The current notebook uses these original Google Drive paths:
-
-```python
-DATASET_PATH = "/content/drive/MyDrive/NCT-CRC"
-
-EXPERIMENT_DIR = "/content/drive/MyDrive/NCT_CRC_Project"
-```
-
-These paths must be changed if the dataset or experiment directory is stored elsewhere.
+```mermaid
+flowchart TD
+    A[NCT-CRC-HE-100K Dataset<br/>81,757 Patches] --> B[data_loader.py<br/>70/15/15 Stratified Split & 224x224 Preprocessing]
+    B --> C[model.py<br/>Frozen UniMed-CLIP ViT-B-16 & BiomedBERT]
+    C --> D[engine.py — Extraction<br/>512-dim Visual + 9-dim Text Similarities = 521-dim]
+    D --> E[engine.py — Training<br/>Dual-Head MLP · AdamW · 20 Epochs · Weighted CE]
+    E --> F[evaluation.py<br/>9-Class & Binary Metrics, Confusion Matrices, ROC Curves]
+    E --> G[explainability.py<br/>ViT-B/16 Grad-CAM · 14x14 Patch Reshape]
 
 ---
 
-## 15. Current Project Status
+## 16. Current Project Status
 
-**Status: Research Implementation and Development in Progress**
+**Status: Modular Implementation & Research Evaluation Completed**
 
-The current project work focuses on:
+The current repository includes:
 
-- Dataset preparation and analysis.
-- Pretrained UniMed-CLIP model integration.
-- Visual and text feature extraction.
-- Multimodal classifier development.
-- Nine-class and binary classification.
-- BioMedCLIP baseline evaluation.
-- Performance analysis and visualization.
-- Grad-CAM explainability exploration.
-- Research paper preparation.
-
-A user-facing application prototype has not been developed as part of the current repository release.
-
-The research paper will be added after its preparation is completed.
-
-Future repository updates may include cleaned source-code modules, additional experimental results, project diagrams, and the final research paper.
+- Modular Python source code (`main.py`, `config.py`, `data_loader.py`, `model.py`, `engine.py`, `evaluation.py`, `explainability.py`, `utils.py`).
+- End-to-end Google Colab research notebook (`CRC_Histopathology_UniMedCLIP.ipynb`).
+- Pretrained UniMed-CLIP integration and multimodal feature fusion.
+- Nine-class and binary classification with controlled ablation studies.
+- BioMedCLIP zero-shot baseline comparison.
+- Performance visualizations, confusion matrices, ROC curves, and Grad-CAM explainability.
 
 ---
 
-## 16. Limitations and Future Scope
+## 17. Limitations and Future Scope
 
 ### Current Limitations
 
-- The experiments use a subset of the NCT-CRC-HE-100K dataset.
+- The experiments use an 81,757-image subset of the NCT-CRC-HE-100K dataset.
 - The dataset split is image-level, not patient-level.
 - External clinical validation has not been performed.
 - The current experimental results should not be interpreted as clinical diagnostic performance.
 - The pretrained encoders are frozen; the custom multimodal classifier is the trainable component.
-- The current repository does not provide a completed user-facing application.
 
 ### Future Scope
 
-- Further evaluation using independent datasets.
+- External validation using independent datasets (such as CRC-VAL-HE-7K).
 - Patient-level data separation where appropriate metadata is available.
-- Additional robustness and generalization experiments.
-- Further analysis of class-wise performance and explainability.
-- Development of a user-facing application.
+- Additional robustness and generalization experiments across staining and scanner shifts.
+- Further analysis of class-wise performance and explainability with qualified pathologists.
 - Preparation and publication of the associated research paper.
 
 ---
 
-## 17. Disclaimer
+## 18. Disclaimer
 
 This repository is intended for academic and research purposes only.
 
@@ -607,7 +574,7 @@ The dataset and pretrained model are subject to their respective original licens
 
 ---
 
-## 18. Acknowledgement
+## 19. Acknowledgement
 
 This project uses pretrained vision-language models and publicly available research resources, including UniMed-CLIP, BioMedCLIP, and the NCT-CRC-HE-100K histopathology dataset.
 
