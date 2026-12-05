@@ -439,6 +439,70 @@ The actual repository contents may be updated as the project progresses. Only ge
 
 ---
 
+
+## Results and Visualizations
+
+This section presents the dataset distribution, model architecture, training performance, classification results, model comparison, and Grad-CAM visualizations generated during the experiments.
+
+### 1. Dataset Analysis
+
+**Class-wise Dataset Distribution**
+
+![Class-wise Dataset Distribution](research_output_images/classwise_dataset_distribution.png)
+
+**Dataset Split**
+
+![Dataset Split](research_output_images/dataset_split.png)
+
+### 2. Proposed Model Architecture
+
+![Proposed Architecture](research_output_images/proposed_architecture.png)
+
+### 3. Training Performance
+
+**Training and Validation Loss**
+
+![Training and Validation Loss](research_output_images/training_validation_loss_graph.png)
+
+**Nine-Class Accuracy**
+
+![Nine-Class Accuracy](research_output_images/nine_class_accuracy_graph.png)
+
+**Binary Classification Accuracy**
+
+![Binary Accuracy](research_output_images/binary_accuracy_graph.png)
+
+### 4. Classification Results
+
+**Nine-Class Confusion Matrix**
+
+![Nine-Class Confusion Matrix](research_output_images/nine_class_confusion_matrix.png)
+
+**Binary Confusion Matrix**
+
+![Binary Confusion Matrix](research_output_images/binary_confusion_matrix.png)
+
+### 5. ROC Curve Analysis
+
+**Nine-Class ROC Curve**
+
+![Nine-Class ROC Curve](research_output_images/nine_class_roc_curve.png)
+
+**Binary ROC Curve**
+
+![Binary ROC Curve](research_output_images/binary_roc_curve.png)
+
+### 6. Model Performance Comparison
+
+![Model Performance Comparison](research_output_images/model_performance_comparison.png)
+
+### 7. Explainability Using Grad-CAM
+
+**Grad-CAM Sample Visualization**
+
+![Grad-CAM Sample](research_output_images/gradcam_sample.png)
+
+
 ## 14. Installation and Execution
 
 ### Requirements
