@@ -529,6 +529,7 @@ flowchart TD
     D --> E[engine.py — Training<br/>Dual-Head MLP · AdamW · 20 Epochs · Weighted CE]
     E --> F[evaluation.py<br/>9-Class & Binary Metrics, Confusion Matrices, ROC Curves]
     E --> G[explainability.py<br/>ViT-B/16 Grad-CAM · 14x14 Patch Reshape]
+```
 
 ---
 
