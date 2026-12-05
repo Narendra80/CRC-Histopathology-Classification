@@ -38,3 +38,9 @@ Thumbs.db
 # IDE settings
 .vscode/
 .idea/
+data/
+outputs/
+UniMed-CLIP/
+__pycache__/
+*.pyc
+*features*.pt
