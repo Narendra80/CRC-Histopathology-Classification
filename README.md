@@ -449,6 +449,9 @@ CRC-Histopathology-Classification/
     ├── use_case_diagram.png
     ├── sequence_diagram.png
     └── activity_diagram.png
+```
+
+---
 
 ## 14. Results and Visualizations
 
