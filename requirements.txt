@@ -1,19 +1,21 @@
 
+
+
 torch
 torchvision
 transformers
 timm
-open_clip_torch
-huggingface_hub
+open-clip-torch
+huggingface-hub
 scikit-learn
 pandas
 numpy
 matplotlib
 seaborn
-Pillow
+pillow
 tqdm
 grad-cam
-regex
 ftfy
+regex
 webdataset==0.2.86
 braceexpand
